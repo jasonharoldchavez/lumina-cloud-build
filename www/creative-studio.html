@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Living Atlas · Creative Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111b2d;--panel2:#17243a;--line:#2a3b56;--ink:#f4f7ff;--muted:#a8b8d0;--cyan:#70e5ff;--violet:#b69aff;--green:#9df2bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1c3152,transparent 42%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{max-width:1440px;margin:auto;padding:18px 20px 10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:0;letter-spacing:-.04em}header p{color:var(--muted);margin:3px 0}
+a,.btn,button{font:inherit}a{color:var(--cyan)}button,.btn{border:1px solid #ffffff20;border-radius:10px;background:#17253c;color:var(--ink);padding:9px 12px;min-height:40px;cursor:pointer;font-weight:700}button.primary{background:linear-gradient(130deg,#146b83,#5b478d);border-color:#78e7ff66}button.active{outline:2px solid var(--cyan);background:#1b3c50}button:disabled{opacity:.4;cursor:not-allowed}
+.shell{max-width:1440px;margin:auto;padding:10px 20px 30px}.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}.tabs button{white-space:nowrap;flex:1}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+.panel{background:linear-gradient(160deg,#ffffff0b,#ffffff03);border:1px solid #ffffff17;border-radius:16px;padding:14px;min-width:0}
+.canvas-panel{padding:12px}.canvas-wrap{background:#f7f8fc;border-radius:12px;overflow:hidden;touch-action:none;position:relative}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.controls{display:grid;gap:11px}.control{display:grid;gap:5px}.control label{color:#cbd7e8;font-size:.82rem;font-weight:700}.control input,.control select,.control textarea{width:100%;background:#0c1628;color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px;min-height:40px}.control input[type=color]{padding:3px;height:42px}.control input[type=range]{padding:0;accent-color:var(--cyan)}
+.row{display:flex;gap:7px;flex-wrap:wrap}.row>*{flex:1}.row button{min-width:0}.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hint{font-size:.78rem;color:var(--muted);line-height:1.5}.status{min-height:1.4em;color:var(--green);font-size:.8rem}
+.view[hidden]{display:none!important}.section-title{display:flex;justify-content:space-between;gap:10px;align-items:end;margin:3px 0 12px}.section-title h2{margin:0;font-size:1.25rem}.badge{font-size:.72rem;color:#a9edff;border:1px solid #70dfff44;border-radius:99px;padding:5px 8px}
+.canvas-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.canvas-actions button{flex:1}
+#mirrorPhoto{display:none}#mirrorCanvas{background:#172238}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.controls-panel{order:-1}.shell{padding:8px 12px 24px}header{padding:14px 12px 6px}.tabs button{flex:0 0 auto}}
+@media(max-width:420px){.panel{padding:10px}.canvas-actions button{flex:1 1 42%}.tools{grid-template-columns:repeat(3,minmax(0,1fr))}.tools button{padding:7px 5px;font-size:.78rem}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Creative Studio</h1><p>Draw it · design it · arrange it · experiment with it</p></div>
+ <div class="row" style="max-width:330px"><a class="btn" href="index.html">← Back to Living Atlas</a></div>
+</header>
+<main class="shell">
+ <nav class="tabs" aria-label="Creative workspaces">
+  <button class="active" data-view="art">🎨 Art & graphics</button><button data-view="room">🏠 Room planner</button><button data-view="blueprint">📐 Blueprint</button><button data-view="mirror">🪞 Digital mirror</button><button data-view="pattern">✳ Pattern lab</button>
+ </nav>
+
+ <section class="view" id="view-art">
+  <div class="section-title"><h2>Art & graphic design</h2><span class="badge">Vector-style canvas</span></div>
+  <div class="layout">
+   <div class="panel canvas-panel"><div class="canvas-wrap"><canvas id="artCanvas" width="1200" height="820" aria-label="Art and graphic design canvas"></canvas></div>
+    <div class="canvas-actions"><button id="artUndo">↶ Undo</button><button id="artRedo">↷ Redo</button><button id="artDelete">Delete selected</button><button class="primary" id="artPng">Export PNG</button><button id="artSvg">Export SVG</button></div>
+   </div>
+   <aside class="panel controls-panel"><div class="controls">
+    <div class="control"><label>Drawing tool</label><div class="tools" id="artTools"><button class="active" data-tool="select">Select / move</button><button data-tool="pen">Free draw</button><button data-tool="rect">Rectangle</button><button data-tool="ellipse">Ellipse</button><button data-tool="line">Line</button><button data-tool="text">Text</button></div></div>
+    <div class="control"><label for="artColor">Color</label><input id="artColor" type="color" value="#2c62d6"></div>
+    <div class="control"><label for="artStroke">Stroke width</label><input id="artStroke" type="range" min="1" max="36" value="6"></div>
+    <div class="control"><label for="artFill">Shape fill</label><select id="artFill"><option value="none">No fill</option><option value="solid">Solid fill</option></select></div>
+    <div class="control"><label for="artText">Text to place</label><input id="artText" value="Your idea"></div>
+    <div class="row"><button id="artAddText">＋ Add text</button><button id="artClear">Clear canvas</button></div>
+    <p class="hint">Choose a tool, then draw on the canvas. Select / move lets you drag objects. Text and shapes remain editable in this project. Export creates a shareable image or SVG.</p>
+   </div></aside>
+  </div>
+ </section>
+
+ <section class="view" id="view-room" hidden>
+  <div class="section-title"><h2>Home & room planner</h2><span class="badge">2D concept layout</span></div>
+  <div class="layout">
+   <div class="panel canvas-panel"><div class="canvas-wrap"><canvas id="roomCanvas" width="1000" height="760" aria-label="Room layout and furniture plan"></canvas></div>
+    <div class="canvas-actions"><button id="roomRotate">↻ Rotate selected</button><button id="roomDelete">Remove selected</button><button id="roomReset">Reset room</button><button class="primary" id="roomExport">Export plan PNG</button></div>
+   </div>
+   <aside class="panel controls-panel"><div class="controls">
+    <div class="control"><label for="roomWidth">Room width (metres)</label><input id="roomWidth" type="number" min="2" max="20" step=".1" value="5"></div>
+    <div class="control"><label for="roomHeight">Room length (metres)</label><input id="roomHeight" type="number" min="2" max="20" step=".1" value="4"></div>
+    <div class="control"><label>Add furniture</label><div class="tools"><button data-furniture="sofa">＋ Sofa</button><button data-furniture="bed">＋ Bed</button><button data-furniture="table">＋ Table</button><button data-furniture="chair">＋ Chair</button><button data-furniture="cabinet">＋ Cabinet</button><button data-furniture="plant">＋ Plant</button></div></div>
+    <p class="hint">Drag furniture to arrange it. Use Rotate to turn the selected item. Grid spacing represents 0.25 m. This is a planning sketch, not a construction drawing.</p>
+   </div></aside>
+  </div>
+ </section>
+
+ <section class="view" id="view-blueprint" hidden>
+  <div class="section-title"><h2>Blueprint & diagram board</h2><span class="badge">Schematic drawing</span></div>
+  <div class="layout">
+   <div class="panel canvas-panel"><div class="canvas-wrap"><canvas id="blueCanvas" width="1200" height="820" aria-label="Blueprint and diagram drawing board"></canvas></div>
+    <div class="canvas-actions"><button id="blueUndo">↶ Undo</button><button id="blueClear">Clear</button><button class="primary" id="blueExport">Export blueprint PNG</button></div>
+   </div>
+   <aside class="panel controls-panel"><div class="controls">
+    <div class="control"><label>Blueprint tool</label><div class="tools" id="blueTools"><button class="active" data-tool="wall">Wall</button><button data-tool="line">Line</button><button data-tool="door">Door arc</button><button data-tool="window">Window</button><button data-tool="label">Label</button></div></div>
+    <div class="control"><label for="blueLabel">Label text</label><input id="blueLabel" value="Room / component"></div>
+    <div class="control"><label for="blueColor">Line color</label><input id="blueColor" type="color" value="#173b72"></div>
+    <p class="hint">Draw walls and lines, place window marks and labels. The grid is a visual guide only; enter verified measurements before using any plan for construction.</p>
+   </div></aside>
+  </div>
+ </section>
+
+ <section class="view" id="view-mirror" hidden>
+  <div class="section-title"><h2>Digital mirror · style preview</h2><span class="badge">Local photo session</span></div>
+  <div class="layout">
+   <div class="panel canvas-panel"><div class="canvas-wrap"><canvas id="mirrorCanvas" width="900" height="1000" aria-label="Personal style preview canvas"></canvas></div>
+    <div class="canvas-actions"><button id="mirrorClear">Remove photo & accessories</button><button class="primary" id="mirrorExport">Export preview PNG</button></div>
+   </div>
+   <aside class="panel controls-panel"><div class="controls">
+    <div class="control"><label for="mirrorPhoto">Choose a photo from this device</label><input id="mirrorPhoto" type="file" accept="image/*"></div>
+    <div class="control"><label>Add an accessory overlay</label><div class="tools"><button data-accessory="glasses">🕶 Glasses</button><button data-accessory="cap">🧢 Cap</button><button data-accessory="earrings">✨ Earrings</button><button data-accessory="necklace">📿 Necklace</button><button data-accessory="shirt">👕 Outfit marker</button></div></div>
+    <div class="control"><label for="mirrorSize">Overlay size</label><input id="mirrorSize" type="range" min="35" max="260" value="100"></div>
+    <div class="control"><label for="mirrorX">Horizontal position</label><input id="mirrorX" type="range" min="0" max="100" value="50"></div>
+    <div class="control"><label for="mirrorY">Vertical position</label><input id="mirrorY" type="range" min="0" max="100" value="35"></div>
+    <div class="control"><label for="mirrorRotation">Rotation</label><input id="mirrorRotation" type="range" min="-45" max="45" value="0"></div>
+    <p class="hint">This first version places adjustable accessory illustrations over a photo you choose. It does not identify your body or face, estimate garment fit, or upload your image. For realistic virtual try-on, we will need a separate, tested rendering/modeling layer.</p>
+   </div></aside>
+  </div>
+ </section>
+
+ <section class="view" id="view-pattern" hidden>
+  <div class="section-title"><h2>Generative pattern lab</h2><span class="badge">Live mathematical artwork</span></div>
+  <div class="layout">
+   <div class="panel canvas-panel"><div class="canvas-wrap"><canvas id="patternCanvas" width="1000" height="760" aria-label="Generative pattern preview"></canvas></div>
+    <div class="canvas-actions"><button id="patternRandom">✦ Surprise me</button><button class="primary" id="patternExport">Export pattern PNG</button></div>
+   </div>
+   <aside class="panel controls-panel"><div class="controls">
+    <div class="control"><label for="patternKind">Pattern family</label><select id="patternKind"><option value="mandala">Mandala</option><option value="rosette">Rosette</option><option value="spiral">Spiral</option><option value="tessellation">Tessellation</option><option value="wave">Wave interference</option><option value="fractal">Branching fractal</option><option value="orbit">Orbital geometry</option><option value="dots">Dot motifs</option></select></div>
+    <div class="control"><label for="patternOrder">Symmetry / complexity</label><input id="patternOrder" type="range" min="3" max="24" value="12"></div>
+    <div class="control"><label for="patternLayers">Layers / density</label><input id="patternLayers" type="range" min="1" max="12" value="6"></div>
+    <div class="control"><label for="patternPalette">Palette</label><select id="patternPalette"><option value="0">Aurora</option><option value="1">Dreamscape</option><option value="2">Garden</option><option value="3">Sunrise</option><option value="4">Monochrome</option></select></div>
+    <p class="hint">Change any control to redraw the artwork immediately. The result is a new design generated from mathematical rules, not a claim about physical resonance or natural law.</p>
+   </div></aside>
+  </div>
+ </section>
+ <p class="status" id="studioStatus" role="status" aria-live="polite"></p>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),status=(s)=>$('studioStatus').textContent=s;
+const palette=[['#71e6d0','#a9b5ff','#f4c879','#ee91b6'],['#83d8ff','#bca7ff','#f6a8d8','#f6d99b'],['#a4e6a0','#65c8be','#f0d278','#f39b83'],['#f5a5a5','#f3d18d','#a7c8ff','#c6a8f3'],['#f2f2f2','#b9c0cc','#7c8799','#414b5d']];
+function dl(canvas,name,type='image/png'){const a=document.createElement('a');a.download=name;a.href=canvas.toDataURL(type);a.click();}
+function grid(ctx,w,h,step=40,color='#e8edf5'){ctx.fillStyle=color;ctx.fillRect(0,0,w,h);ctx.strokeStyle='#d9e0eb';ctx.lineWidth=1;for(let x=0;x<=w;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}for(let y=0;y<=h;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}}
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!=='view-'+b.dataset.view);status('Opened '+b.textContent.trim()+'.');}));
+function pointer(canvas,down,move,up){let active=false;canvas.addEventListener('pointerdown',e=>{active=true;canvas.setPointerCapture(e.pointerId);down(pos(e))});canvas.addEventListener('pointermove',e=>{if(active)move(pos(e))});canvas.addEventListener('pointerup',e=>{if(active){active=false;up(pos(e))}});canvas.addEventListener('pointercancel',()=>active=false);function pos(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}}
+const art=$('artCanvas'),ac=art.getContext('2d');let objects=[],selected=-1,artTool='select',start=null,preview=null,history=[];
+function artRender(){ac.fillStyle='#fff';ac.fillRect(0,0,art.width,art.height);objects.forEach((o,i)=>{ac.save();ac.translate(o.x||0,o.y||0);ac.rotate(o.rot||0);ac.lineWidth=o.width||5;ac.strokeStyle=o.color||'#222';ac.fillStyle=o.color||'#222';ac.lineCap='round';if(o.type==='pen'){ac.beginPath();o.points.forEach((p,j)=>j?ac.lineTo(p.x,p.y):ac.moveTo(p.x,p.y));ac.stroke()}else if(o.type==='rect'||o.type==='ellipse'){if(o.fill)ac.fillRect(0,0,o.w,o.h);if(o.type==='rect'){if(o.fill)ac.fillRect(0,0,o.w,o.h);ac.strokeRect(0,0,o.w,o.h)}else{ac.beginPath();ac.ellipse(o.w/2,o.h/2,Math.abs(o.w/2),Math.abs(o.h/2),0,0,Math.PI*2);if(o.fill)ac.fill();ac.stroke()}}else if(o.type==='line'){ac.beginPath();ac.moveTo(0,0);ac.lineTo(o.w,o.h);ac.stroke()}else if(o.type==='text'){ac.font=o.font||'bold 48px system-ui';ac.fillText(o.text,0,0)}if(i===selected){ac.strokeStyle='#1689d2';ac.lineWidth=3;ac.setLineDash([10,7]);ac.strokeRect(-7,-7,(o.w||80)+14,(o.h||70)+14)}ac.restore()});if(preview){ac.save();ac.globalAlpha=.55;ac.strokeStyle='#1689d2';ac.lineWidth=4;ac.setLineDash([10,7]);ac.strokeRect(preview.x,preview.y,preview.w,preview.h);ac.restore()}}
+function snapshot(){history.push(JSON.stringify(objects));if(history.length>40)history.shift()}
+function artPoint(p){return p}
+pointer(art,p=>{start=p;if(artTool==='select'){selected=objects.findLastIndex(o=>p.x>=(o.x||0)-8&&p.x<=(o.x||0)+(o.w||100)+8&&p.y>=(o.y||0)-8&&p.y<=(o.y||0)+(o.h||100)+8);if(selected>=0){snapshot();start.offset={x:p.x-objects[selected].x,y:p.y-objects[selected].y}}artRender();return}snapshot();if(artTool==='pen'){objects.push({type:'pen',x:0,y:0,points:[p],color:$('artColor').value,width:+$('artStroke').value});selected=objects.length-1}else if(artTool==='text'){objects.push({type:'text',x:p.x,y:p.y,text:$('artText').value,color:$('artColor').value,font:'bold 48px system-ui',w:220,h:60});selected=objects.length-1}else preview={x:p.x,y:p.y,w:0,h:0,type:artTool};artRender()},p=>{if(artTool==='select'&&selected>=0&&start?.offset){objects[selected].x=p.x-start.offset.x;objects[selected].y=p.y-start.offset.y;artRender()}else if(artTool==='pen'&&selected>=0){objects[selected].points.push(p);artRender()}else if(preview){preview.w=p.x-start.x;preview.h=p.y-start.y;artRender()}},p=>{if(preview){const o={type:preview.type,x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y),color:$('artColor').value,width:+$('artStroke').value,fill:$('artFill').value==='solid'};if(o.type==='line'){o.x=start.x;o.y=start.y;o.w=p.x-start.x;o.h=p.y-start.y}objects.push(o);selected=objects.length-1;preview=null}start=null;artRender()});
+document.querySelectorAll('#artTools [data-tool]').forEach(b=>b.addEventListener('click',()=>{artTool=b.dataset.tool;document.querySelectorAll('#artTools button').forEach(x=>x.classList.toggle('active',x===b))}));
+$('artAddText').onclick=()=>{snapshot();objects.push({type:'text',x:100,y:120,text:$('artText').value,color:$('artColor').value,font:'bold 48px system-ui',w:300,h:65});selected=objects.length-1;artRender()};
+$('artDelete').onclick=()=>{if(selected>=0){snapshot();objects.splice(selected,1);selected=-1;artRender()}};
+$('artClear').onclick=()=>{snapshot();objects=[];selected=-1;artRender()};
+$('artUndo').onclick=()=>{if(history.length){objects=JSON.parse(history.pop());selected=-1;artRender()}};
+$('artRedo').onclick=()=>status('Redo history will be expanded in a later increment.');
+$('artPng').onclick=()=>dl(art,'living-atlas-artwork.png');
+$('artSvg').onclick=()=>{const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const body=objects.map(o=>{if(o.type==='text')return '<text x="'+o.x+'" y="'+o.y+'" fill="'+o.color+'" font-size="48" font-weight="bold">'+esc(o.text)+'</text>';if(o.type==='rect')return '<rect x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" fill="'+(o.fill?o.color:'none')+'" stroke="'+o.color+'" stroke-width="'+o.width+'"/>';if(o.type==='ellipse')return '<ellipse cx="'+(o.x+o.w/2)+'" cy="'+(o.y+o.h/2)+'" rx="'+Math.abs(o.w/2)+'" ry="'+Math.abs(o.h/2)+'" fill="'+(o.fill?o.color:'none')+'" stroke="'+o.color+'" stroke-width="'+o.width+'"/>';if(o.type==='line')return '<line x1="'+o.x+'" y1="'+o.y+'" x2="'+(o.x+o.w)+'" y2="'+(o.y+o.h)+'" stroke="'+o.color+'" stroke-width="'+o.width+'"/>';return '<polyline points="'+o.points.map(p=>p.x+','+p.y).join(' ')+'" fill="none" stroke="'+o.color+'" stroke-width="'+o.width+'"/>'}).join('');const blob=new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820">'+body+'</svg>'],{type:'image/svg+xml'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='living-atlas-artwork.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+artRender();
+
+const room=$('roomCanvas'),rc=room.getContext('2d');let furniture=[],roomSelected=-1,roomDrag=null;
+function roomRender(){const w=room.width,h=room.height,mw=Math.max(2,Math.min(20,+$('roomWidth').value||5)),mh=Math.max(2,Math.min(20,+$('roomHeight').value||4)),scale=Math.min((w-100)/mw,(h-100)/mh),rw=mw*scale,rh=mh*scale,x=(w-rw)/2,y=(h-rh)/2;grid(rc,w,h,scale*.25,'#f5f7fb');rc.fillStyle='#fff';rc.fillRect(x,y,rw,rh);rc.strokeStyle='#172c49';rc.lineWidth=12;rc.strokeRect(x,y,rw,rh);rc.fillStyle='#233c5d';rc.font='bold 22px system-ui';rc.fillText(mw+' m × '+mh+' m',x,y-20);furniture.forEach((f,i)=>{rc.save();rc.translate(f.x,f.y);rc.rotate(f.rot||0);rc.fillStyle=f.color;rc.strokeStyle=i===roomSelected?'#1689d2':'#243c5a';rc.lineWidth=5;rc.fillRect(-f.w/2,-f.h/2,f.w,f.h);rc.strokeRect(-f.w/2,-f.h/2,f.w,f.h);rc.fillStyle='#fff';rc.font='bold 20px system-ui';rc.textAlign='center';rc.textBaseline='middle';rc.fillText(f.label,0,0);rc.restore()})}
+function roomBounds(){const mw=Math.max(2,Math.min(20,+$('roomWidth').value||5)),mh=Math.max(2,Math.min(20,+$('roomHeight').value||4)),scale=Math.min((room.width-100)/mw,(room.height-100)/mh),rw=mw*scale,rh=mh*scale;return{x:(room.width-rw)/2,y:(room.height-rh)/2,w:rw,h:rh}}
+document.querySelectorAll('[data-furniture]').forEach(b=>b.onclick=()=>{const type=b.dataset.furniture,defs={sofa:[170,75,'#6685a8','Sofa'],bed:[170,210,'#a18bc8','Bed'],table:[120,90,'#c49b65','Table'],chair:[65,65,'#6eaa91','Chair'],cabinet:[75,140,'#a58d75','Cabinet'],plant:[65,65,'#5d9e71','Plant']};const d=defs[type],bounds=roomBounds();furniture.push({x:bounds.x+bounds.w/2,y:bounds.y+bounds.h/2,w:d[0],h:d[1],color:d[2],label:d[3],rot:0});roomSelected=furniture.length-1;roomRender()});
+pointer(room,p=>{roomSelected=furniture.findLastIndex(f=>Math.abs(p.x-f.x)<f.w&&Math.abs(p.y-f.y)<f.h);roomDrag=roomSelected>=0?{dx:p.x-furniture[roomSelected].x,dy:p.y-furniture[roomSelected].y}:null;roomRender()},p=>{if(roomDrag){const f=furniture[roomSelected],b=roomBounds();f.x=Math.max(b.x+20,Math.min(b.x+b.w-20,p.x-roomDrag.dx));f.y=Math.max(b.y+20,Math.min(b.y+b.h-20,p.y-roomDrag.dy));roomRender()}},()=>roomDrag=null);
+$('roomRotate').onclick=()=>{if(roomSelected>=0){furniture[roomSelected].rot+=Math.PI/2;roomRender()}};
+$('roomDelete').onclick=()=>{if(roomSelected>=0){furniture.splice(roomSelected,1);roomSelected=-1;roomRender()}};
+$('roomReset').onclick=()=>{furniture=[];roomSelected=-1;roomRender()};
+$('roomWidth').oninput=roomRender;$('roomHeight').oninput=roomRender;$('roomExport').onclick=()=>dl(room,'living-atlas-room-plan.png');roomRender();
+
+const blue=$('blueCanvas'),bc=blue.getContext('2d');let blueItems=[],blueTool='wall',blueStart=null;
+function blueRender(){grid(bc,blue.width,blue.height,40,'#e8f0fb');bc.save();bc.strokeStyle='#173b72';bc.fillStyle='#173b72';bc.lineWidth=8;blueItems.forEach(o=>{if(o.type==='wall'||o.type==='line'){bc.beginPath();bc.moveTo(o.x,o.y);bc.lineTo(o.x2,o.y2);bc.stroke()}else if(o.type==='window'){bc.lineWidth=12;bc.strokeStyle='#2b9db9';bc.beginPath();bc.moveTo(o.x,o.y);bc.lineTo(o.x2,o.y2);bc.stroke();bc.lineWidth=2;bc.strokeStyle='#173b72';bc.beginPath();bc.moveTo(o.x,o.y-8);bc.lineTo(o.x2,o.y2-8);bc.moveTo(o.x,o.y+8);bc.lineTo(o.x2,o.y2+8);bc.stroke()}else if(o.type==='door'){bc.lineWidth=4;bc.beginPath();bc.arc(o.x,o.y,Math.hypot(o.x2-o.x,o.y2-o.y),0,Math.PI/2);bc.stroke()}else if(o.type==='label'){bc.font='bold 26px system-ui';bc.fillText(o.text,o.x,o.y)}});bc.restore()}
+document.querySelectorAll('#blueTools [data-tool]').forEach(b=>b.onclick=()=>{blueTool=b.dataset.tool;document.querySelectorAll('#blueTools button').forEach(x=>x.classList.toggle('active',x===b))});
+pointer(blue,p=>{blueStart=p;if(blueTool==='label'){blueItems.push({type:'label',x:p.x,y:p.y,text:$('blueLabel').value});blueRender()}},p=>{},p=>{if(blueTool!=='label'&&blueStart){blueItems.push({type:blueTool,x:blueStart.x,y:blueStart.y,x2:p.x,y2:p.y});blueRender()}blueStart=null});
+$('blueUndo').onclick=()=>{blueItems.pop();blueRender()};$('blueClear').onclick=()=>{blueItems=[];blueRender()};$('blueExport').onclick=()=>dl(blue,'living-atlas-blueprint.png');blueRender();
+
+const mirror=$('mirrorCanvas'),mc=mirror.getContext('2d');let photo=null,accessories=[];
+function mirrorRender(){mc.fillStyle='#172238';mc.fillRect(0,0,mirror.width,mirror.height);if(photo){const r=Math.min(mirror.width/photo.width,mirror.height/photo.height);const w=photo.width*r,h=photo.height*r;mc.drawImage(photo,(mirror.width-w)/2,(mirror.height-h)/2,w,h)}else{mc.fillStyle='#cbd5e1';mc.font='28px system-ui';mc.textAlign='center';mc.fillText('Choose a photo to begin',450,480)}accessories.forEach(a=>{mc.save();mc.translate(a.x/100*mirror.width,a.y/100*mirror.height);mc.rotate(a.rot*Math.PI/180);mc.font=(a.size*1.8)+'px serif';mc.textAlign='center';mc.textBaseline='middle';mc.fillText(a.symbol,0,0);mc.restore()})}
+$('mirrorPhoto').onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){status('Please choose an image file.');return}const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{photo=img;accessories=[];mirrorRender();URL.revokeObjectURL(url);status('Photo loaded locally for this session. It is not uploaded or stored by this studio.')};img.onerror=()=>{URL.revokeObjectURL(url);status('Could not open that image.')};img.src=url};
+document.querySelectorAll('[data-accessory]').forEach(b=>b.onclick=()=>{const map={glasses:'🕶️',cap:'🧢',earrings:'✨',necklace:'📿',shirt:'👕'};accessories.push({symbol:map[b.dataset.accessory],x:+$('mirrorX').value,y:+$('mirrorY').value,size:+$('mirrorSize').value,rot:+$('mirrorRotation').value});mirrorRender();status('Added an adjustable style illustration.')});
+['mirrorSize','mirrorX','mirrorY','mirrorRotation'].forEach(id=>$(id).oninput=()=>{if(accessories.length){const a=accessories[accessories.length-1];a.size=+$('mirrorSize').value;a.x=+$('mirrorX').value;a.y=+$('mirrorY').value;a.rot=+$('mirrorRotation').value;mirrorRender()}});
+$('mirrorClear').onclick=()=>{photo=null;accessories=[];$('mirrorPhoto').value='';mirrorRender();status('Photo and accessories cleared from the preview.')};$('mirrorExport').onclick=()=>dl(mirror,'living-atlas-style-preview.png');mirrorRender();
+
+const pat=$('patternCanvas'),pc=pat.getContext('2d');
+function patternRender(){const w=pat.width,h=pat.height,cx=w/2,cy=h/2,n=+$('patternOrder').value,layers=+$('patternLayers').value,colors=palette[+$('patternPalette').value],kind=$('patternKind').value;pc.fillStyle='#091322';pc.fillRect(0,0,w,h);pc.lineCap='round';if(kind==='mandala'||kind==='rosette'){for(let l=layers;l>0;l--){const r=Math.min(w,h)*.43*l/layers;for(let i=0;i<n;i++){pc.save();pc.translate(cx,cy);pc.rotate(i*Math.PI*2/n+(l%2)*Math.PI/n);pc.strokeStyle=colors[(i+l)%colors.length];pc.lineWidth=2;pc.beginPath();pc.ellipse(r*.55,0,r*.42,Math.max(5,r*.2),0,0,Math.PI*2);pc.stroke();pc.restore()}}}else if(kind==='spiral'){for(let arm=0;arm<n;arm++){pc.beginPath();pc.strokeStyle=colors[arm%colors.length];pc.lineWidth=2;for(let t=0;t<Math.PI*9;t+=.035){const r=t*layers*1.25,x=cx+Math.cos(t+arm*2*Math.PI/n)*r,y=cy+Math.sin(t+arm*2*Math.PI/n)*r;t?pc.lineTo(x,y):pc.moveTo(x,y)}pc.stroke()}}else if(kind==='tessellation'){const step=34;for(let y=0;y<h+step;y+=step)for(let x=0;x<w+step;x+=step){pc.strokeStyle=colors[(Math.floor(x/step)+Math.floor(y/step))%colors.length];pc.strokeRect(x,y,step,step)}}else if(kind==='wave'){for(let y=0;y<h;y+=4){pc.beginPath();for(let x=0;x<w;x+=3){const yy=y+Math.sin(x*.025+Math.sin(y*.018)*layers)*n*1.1;x?pc.lineTo(x,yy):pc.moveTo(x,yy)}pc.strokeStyle=colors[Math.floor(y/24)%colors.length];pc.stroke()}}else if(kind==='orbit'){for(let i=1;i<=layers+3;i++){pc.save();pc.translate(cx,cy);pc.rotate(i*.3);pc.strokeStyle=colors[i%colors.length];pc.beginPath();pc.ellipse(0,0,i*46,i*23,0,0,Math.PI*2);pc.stroke();pc.restore()}}else if(kind==='fractal'){function branch(x,y,len,a,d){if(!d||len<2)return;const nx=x+Math.cos(a)*len,ny=y+Math.sin(a)*len;pc.strokeStyle=colors[d%colors.length];pc.beginPath();pc.moveTo(x,y);pc.lineTo(nx,ny);pc.stroke();branch(nx,ny,len*.68,a-.5,d-1);branch(nx,ny,len*.68,a+.5,d-1)}branch(cx,h-20,Math.min(w,h)*.25,-Math.PI/2,Math.min(10,layers+3))}else{const step=35;for(let y=step;y<h;y+=step)for(let x=step;x<w;x+=step){pc.strokeStyle=colors[(x+y)%colors.length];pc.beginPath();pc.arc(x,y,5+(x*y%12),0,Math.PI*2);pc.stroke()}}}
+['patternKind','patternOrder','patternLayers','patternPalette'].forEach(id=>$(id).oninput=patternRender);$('patternRandom').onclick=()=>{$('patternKind').selectedIndex=Math.floor(Math.random()*$('patternKind').options.length);$('patternOrder').value=3+Math.floor(Math.random()*22);$('patternLayers').value=1+Math.floor(Math.random()*12);$('patternPalette').selectedIndex=Math.floor(Math.random()*palette.length);patternRender()};$('patternExport').onclick=()=>dl(pat,'living-atlas-generative-pattern.png');patternRender();
+})();
+</script>
+</body>
+</html>
