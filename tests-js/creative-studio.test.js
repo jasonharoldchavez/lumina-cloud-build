@@ -23,3 +23,29 @@ test("Creative Studio contains no external script or stylesheet dependency", () 
   assert.doesNotMatch(html, /<script[^>]+src=/i);
   assert.doesNotMatch(html, /<link[^>]+stylesheet/i);
 });
+
+test("Engineering workspace provides measured drafting tools and exports", () => {
+  for (const id of ["view-engineering","engCanvas","engUnits","engGrid","engZoom","engSnap","engTools","engUndo","engRedo","engPng","engSvg","engJson"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  for (const tool of ["line","arrow","rect","circle","hex","dimension","text"]) {
+    assert.match(html, new RegExp('data-eng-tool="' + tool + '"'));
+  }
+  assert.match(html, /living-atlas-engineering-project/);
+  assert.match(html, /localStorage\\.setItem/);
+  assert.match(html, /not certified CAD/);
+});
+
+test("Engineering project import is bounded and validates geometry", () => {
+  assert.match(html, /data\\.objects\\.length>2000/);
+  assert.match(html, /engValidateProject/);
+  assert.match(html, /Math\\.abs\\(o\\[k\\]\\)<=1000000/);
+  assert.match(html, /accept="application\\/json,\\.json"/);
+});
+
+test("Inline JavaScript parses without external script dependencies", () => {
+  const vm = require("node:vm");
+  const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
+  assert.ok(scripts.length > 0);
+  for (const source of scripts) assert.doesNotThrow(() => new vm.Script(source));
+});
