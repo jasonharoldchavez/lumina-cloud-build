@@ -33,3 +33,16 @@ test("SVG export includes escaped labels and the selected geometry", () => {
   assert.match(svg, /&lt;Kitchen &amp; dining&gt;/);
   assert.match(svg, /width="300"/);
 });
+test("project validation rejects out-of-canvas coordinates and invalid colors", () => {
+  const base = makeProject("Plan", [makeObject("room", 10, 10, "#7de0c3", "#20354c", "room-1")]);
+  assert.throws(() => validateProject({ ...base, objects: [{ ...base.objects[0], x: 900 }] }));
+  assert.throws(() => validateProject({ ...base, objects: [{ ...base.objects[0], fill: "url(javascript:alert(1))" }] }));
+  assert.throws(() => validateProject({ ...base, name: "x".repeat(81) }));
+  assert.throws(() => validateProject({ ...base, notes: "x".repeat(3001) }));
+});
+
+test("SVG export handles an empty project", () => {
+  const svg = toSvg(makeProject("Empty"));
+  assert.match(svg, /<svg xmlns=/);
+  assert.doesNotMatch(svg, /<rect x=/);
+});
