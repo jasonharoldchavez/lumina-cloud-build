@@ -20,14 +20,16 @@
 
   function validateProject(project) {
     if (!project || typeof project !== "object" || !Array.isArray(project.objects) || project.objects.length > 500) throw new Error("Project data is invalid.");
+    if (typeof project.name !== "string" || project.name.length > 80) throw new Error("Project name is invalid.");
+    if (typeof project.notes !== "string" || project.notes.length > 3000) throw new Error("Project notes are invalid.");
     const ids = new Set();
     for (const item of project.objects) {
-      if (!item || !TYPES.has(item.type) || typeof item.id !== "string" || ids.has(item.id)) throw new Error("Project contains an invalid or duplicate object.");
+      if (!item || !TYPES.has(item.type) || typeof item.id !== "string" || !item.id || ids.has(item.id)) throw new Error("Project contains an invalid or duplicate object.");
       ids.add(item.id);
       for (const key of ["x", "y", "width", "height"]) if (!Number.isFinite(item[key])) throw new Error("Project contains invalid geometry.");
-      if (item.width < 0 || item.height < 0 || item.width > 1000 || item.height > 700) throw new Error("Project geometry is outside the canvas.");
+      if (item.x < 0 || item.y < 0 || item.width < 0 || item.height < 0 || item.x + item.width > 1000 || item.y + item.height > 700) throw new Error("Project geometry is outside the canvas.");
       if (typeof item.label !== "string" || item.label.length > 100) throw new Error("Project contains an invalid label.");
-      for (const key of ["fill", "stroke"]) if (typeof item[key] !== "string" || item[key].length > 30) throw new Error("Project contains an invalid color.");
+      if (typeof item.fill !== "string" || (item.fill !== "none" && !/^#[0-9a-f]{6}$/i.test(item.fill)) || typeof item.stroke !== "string" || !/^#[0-9a-f]{6}$/i.test(item.stroke)) throw new Error("Project contains an invalid color.");
     }
     return true;
   }
