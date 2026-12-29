@@ -46,3 +46,11 @@ test("SVG export handles an empty project", () => {
   assert.match(svg, /<svg xmlns=/);
   assert.doesNotMatch(svg, /<rect x=/);
 });
+test("SVG export preserves ellipse proportions and connector arrowheads", () => {
+  const ellipse = makeObject("circle", 30, 40, "#7de0c3", "#20354c", "ellipse-1");
+  const line = makeObject("line", 50, 60, "#7de0c3", "#20354c", "line-1");
+  const svg = toSvg(makeProject("Vectors", [ellipse, line]));
+  assert.match(svg, /<ellipse cx="90" cy="85" rx="60" ry="45"/);
+  assert.match(svg, /marker-end="url\(#design-arrowhead\)"/);
+  assert.match(svg, /id="design-arrowhead"/);
+});
