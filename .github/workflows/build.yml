@@ -36,6 +36,11 @@ jobs:
       - name: Check JavaScript syntax and required app files
         run: |
           node --check www/js/app.js
+          node --check www/js/design-studio.js
+          test -s www/design-studio.html
+          test -s www/css/design-studio.css
+          grep -q 'design-studio.html' www/index.html
+          grep -q 'js/design-studio.js' www/design-studio.html
           test -s www/index.html
           test -s www/css/index.css
           grep -q "Maker Arcade" www/index.html
