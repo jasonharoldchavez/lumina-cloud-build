@@ -88,4 +88,4 @@ The draft Living Atlas Design & Blueprint Studio is available at `www/design-stu
 - Saved projects are stored in browser local storage on the current device. They are not synchronized or backed up automatically.
 - Undo/redo, layers, templates, measurement calibration, print layouts, import, and collaborative editing are not implemented yet.
 
-The feature branch adds regression tests and Android CI syntax/asset checks. Treat the studio as an early design prototype until the updated CI run and on-device interaction/export tests pass.
+The feature branch adds six Design Studio regression tests and Android CI syntax/asset checks. On December 29, 2026, GitHub Actions passed all 11 Node tests and completed the Android debug APK build for the pull-request merge commit. This confirms automated tests and build packaging, but not on-device interaction, touch behavior, or export handling. Treat the studio as an early design prototype until those device-level checks pass.
