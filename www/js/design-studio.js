@@ -133,9 +133,9 @@
   }
 
   function addObject(type, at) {
-    const x = Math.max(0, Math.min(900, snap(at.x, grid(), snapEnabled())));
-    const y = Math.max(0, Math.min(620, snap(at.y, grid(), snapEnabled())));
-    const object = makeObject(type, x, y, $("#fill-color").value, $("#stroke-color").value);
+    const object = makeObject(type, 0, 0, $("#fill-color").value, $("#stroke-color").value);
+    object.x = Math.max(0, Math.min(1000 - object.width, snap(at.x, grid(), snapEnabled())));
+    object.y = Math.max(0, Math.min(700 - object.height, snap(at.y, grid(), snapEnabled())));
     project.objects.push(object); selectedId = object.id; setTool("select"); render(); status(type + " added.");
   }
 
@@ -173,7 +173,7 @@
   $("#apply-object").addEventListener("click", () => {
     const o = selected(); if (!o) return;
     const width = Number($("#object-width").value), height = Number($("#object-height").value);
-    if (!Number.isFinite(width) || !Number.isFinite(height) || width < 10 || height < 0 || width > 1000 || height > 700) { status("Enter valid object dimensions."); return; }
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width < 10 || height < 0 || width > 1000 || height > 700 || o.x + width > 1000 || o.y + height > 700) { status("Enter valid dimensions that keep the object inside the canvas."); return; }
     o.label = $("#object-label").value.slice(0, 100); o.width = width; o.height = height;
     o.fill = $("#object-fill").value; o.stroke = $("#object-stroke").value; render(); status("Object updated.");
   });
