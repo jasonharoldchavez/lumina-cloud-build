@@ -45,13 +45,13 @@
     const esc = value => String(value).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]);
     const parts = project.objects.map(o => {
       const label = o.label ? '<text x="' + (o.x + 10) + '" y="' + (o.y + 30) + '">' + esc(o.label) + '</text>' : "";
-      if (o.type === "circle") return '<g><circle cx="' + (o.x + o.width / 2) + '" cy="' + (o.y + o.height / 2) + '" r="' + Math.min(o.width, o.height) / 2 + '" fill="' + esc(o.fill) + '" stroke="' + esc(o.stroke) + '" stroke-width="3"/>' + label + '</g>';
+      if (o.type === "circle") return '<g><ellipse cx="' + (o.x + o.width / 2) + '" cy="' + (o.y + o.height / 2) + '" rx="' + (o.width / 2) + '" ry="' + (o.height / 2) + '" fill="' + esc(o.fill) + '" stroke="' + esc(o.stroke) + '" stroke-width="3"/>' + label + '</g>';
       if (o.type === "diamond") return '<g><polygon points="' + (o.x + o.width / 2) + ',' + o.y + ' ' + (o.x + o.width) + ',' + (o.y + o.height / 2) + ' ' + (o.x + o.width / 2) + ',' + (o.y + o.height) + ' ' + o.x + ',' + (o.y + o.height / 2) + '" fill="' + esc(o.fill) + '" stroke="' + esc(o.stroke) + '" stroke-width="3"/>' + label + '</g>';
-      if (o.type === "line") return '<line x1="' + o.x + '" y1="' + o.y + '" x2="' + (o.x + o.width) + '" y2="' + (o.y + o.height) + '" stroke="' + esc(o.stroke) + '" stroke-width="4"/>' + label;
+      if (o.type === "line") return '<line x1="' + o.x + '" y1="' + o.y + '" x2="' + (o.x + o.width) + '" y2="' + (o.y + o.height) + '" stroke="' + esc(o.stroke) + '" stroke-width="4" marker-end="url(#design-arrowhead)"/>' + label;
       if (o.type === "text") return '<text x="' + o.x + '" y="' + (o.y + 30) + '" fill="' + esc(o.stroke) + '" font-size="24" font-weight="700">' + esc(o.label) + '</text>';
       return '<g><rect x="' + o.x + '" y="' + o.y + '" width="' + o.width + '" height="' + o.height + '" fill="' + esc(o.fill) + '" stroke="' + esc(o.stroke) + '" stroke-width="3"/>' + label + '</g>';
     }).join("");
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700"><rect width="1000" height="700" fill="#0b1422"/>' + parts + '</svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700"><defs><marker id="design-arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#a7b8ff"/></marker></defs><rect width="1000" height="700" fill="#0b1422"/>' + parts + '</svg>';
   }
 
   function readProjects() {
