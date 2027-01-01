@@ -867,7 +867,12 @@
     }
   });
 
-  window.addEventListener("beforeunload", commitMetadata);
+  window.addEventListener("beforeunload", event => {
+    commitMetadata();
+    if (!isDirty()) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
 
   setTool("select");
   render();
