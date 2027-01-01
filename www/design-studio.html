@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Living Atlas — Design &amp; Blueprint Studio</title>
+<link rel="stylesheet" href="css/design-studio.css">
+</head>
+<body>
+<header class="studio-header">
+  <a class="back-link" href="index.html">← Living Atlas</a>
+  <div><p class="eyebrow">LOCAL DESIGN WORKSPACE</p><h1>Design &amp; Blueprint Studio</h1><p class="subtitle">Compose graphics, diagrams, room layouts, and project plans on this device.</p></div>
+</header>
+<main>
+  <section class="toolbar card" aria-label="Drawing tools">
+    <div class="tool-row">
+      <button type="button" data-tool="select" class="tool active">Select / move</button>
+      <button type="button" data-tool="rect" class="tool">Rectangle</button>
+      <button type="button" data-tool="circle" class="tool">Circle</button>
+      <button type="button" data-tool="diamond" class="tool">Diamond</button>
+      <button type="button" data-tool="text" class="tool">Text label</button>
+      <button type="button" data-tool="room" class="tool">Room / area</button>
+      <button type="button" data-tool="line" class="tool">Connector</button>
+    </div>
+    <div class="control-row">
+      <label>Fill <input id="fill-color" type="color" value="#7de0c3"></label>
+      <label>Stroke <input id="stroke-color" type="color" value="#20354c"></label>
+      <label>Grid <select id="grid-size"><option value="10">10 px</option><option value="20" selected>20 px</option><option value="40">40 px</option></select></label>
+      <label class="check"><input id="snap-grid" type="checkbox" checked> Snap to grid</label>
+      <label>Project name <input id="project-name" type="text" maxlength="80" value="Untitled design"></label>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div class="canvas-card card">
+      <div class="canvas-heading"><div><p class="eyebrow">WORKSPACE CANVAS</p><h2 id="canvas-title">Untitled design</h2></div><span id="selection-status" role="status">No object selected</span></div>
+      <svg id="design-canvas" viewBox="0 0 1000 700" role="img" aria-label="Editable design canvas with a grid">
+        <defs><pattern id="grid-pattern" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#29405a" stroke-width="1"/></pattern><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#a7b8ff"/></marker></defs>
+        <rect id="canvas-background" x="0" y="0" width="1000" height="700" fill="#0b1422"/>
+        <rect id="canvas-grid" x="0" y="0" width="1000" height="700" fill="url(#grid-pattern)"/>
+        <g id="drawing-layer"></g>
+      </svg>
+      <p class="canvas-help">Choose a tool, then tap the canvas to place an object. Select and drag objects to move them. Undo and redo are available with the buttons or Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z. Save or export work to keep a copy.</p>
+    </div>
+
+    <aside class="inspector card">
+      <p class="eyebrow">OBJECT INSPECTOR</p><h2>Selected object</h2>
+      <p id="empty-selection">Select an object on the canvas to edit its properties.</p>
+      <div id="object-editor" hidden>
+        <label>Label <input id="object-label" type="text" maxlength="100"></label>
+        <label>Width <input id="object-width" type="number" min="0" max="1000" step="1"></label>
+        <label>Height <input id="object-height" type="number" min="0" max="700" step="1"></label>
+        <label>Fill color <input id="object-fill" type="color"></label>
+        <label>Stroke color <input id="object-stroke" type="color"></label>
+        <button type="button" id="apply-object" class="primary">Apply changes</button>
+        <button type="button" id="delete-object" class="danger">Delete object</button>
+      </div>
+      <hr>
+      <p class="eyebrow">PROJECT ACTIONS</p>
+      <div class="action-stack">
+        <div class="history-controls" aria-label="Undo and redo controls">
+          <button type="button" id="undo-project" class="secondary" disabled title="Ctrl+Z or Cmd+Z">Undo</button>
+          <button type="button" id="redo-project" class="secondary" disabled title="Ctrl+Shift+Z or Cmd+Shift+Z">Redo</button>
+        </div>
+        <button type="button" id="save-project" class="primary">Save project</button>
+        <button type="button" id="import-project" class="secondary">Import project JSON</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
+        <label class="load-label">Open saved project <select id="saved-projects"><option value="">Choose a saved project</option></select></label>
+        <button type="button" id="export-svg" class="secondary">Export SVG drawing</button>
+        <button type="button" id="export-json" class="secondary">Export project JSON</button>
+        <button type="button" id="new-project" class="secondary">New blank project</button>
+      </div>
+      <p id="studio-status" class="status" role="status" aria-live="polite"></p>
+    </aside>
+  </section>
+  <section class="notes card">
+    <p class="eyebrow">BLUEPRINT NOTES</p>
+    <h2>Plan details</h2>
+    <p>Use Room / area objects to sketch spaces, then label them with dimensions, materials, or tasks. This is a conceptual planning canvas—not a permit-ready, structurally engineered, electrical, plumbing, or code-compliant construction drawing.</p>
+    <label>Notes <textarea id="project-notes" rows="3" maxlength="3000" placeholder="Add measurements, materials, tasks, assumptions, and questions..."></textarea></label>
+  </section>
+</main>
+<script src="cordova.js"></script>
+<script src="js/design-studio.js"></script>
+</body>
+</html>
