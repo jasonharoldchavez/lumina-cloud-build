@@ -78,7 +78,7 @@ the product name.
 
 ## Design & Blueprint Studio (draft)
 
-The draft Living Atlas Design & Blueprint Studio is available at `www/design-studio.html` and is linked from the home screen. It currently provides a vector canvas with basic shapes, room/area rectangles, text labels, connectors, grid snapping, object movement and editing, local project persistence, notes, and SVG/JSON export.
+The draft Living Atlas Design & Blueprint Studio is available at `www/design-studio.html` and is linked from the home screen. It provides a vector canvas with basic shapes, room/area rectangles, text labels, connectors, grid snapping, object movement and editing, bounded undo/redo, validated version-1 JSON import, local project persistence, notes, and SVG/JSON export.
 
 ### Current boundaries
 
@@ -86,6 +86,8 @@ The draft Living Atlas Design & Blueprint Studio is available at `www/design-stu
 - SVG export is a vector drawing export, not a scaled construction document or CAD/BIM deliverable.
 - The tool does not calculate structural loads, electrical or plumbing requirements, fire egress, accessibility, zoning, or building-code compliance.
 - Saved projects are stored in browser local storage on the current device. They are not synchronized or backed up automatically.
-- Undo/redo, layers, templates, measurement calibration, print layouts, import, and collaborative editing are not implemented yet.
+- Undo/redo with a bounded 100-snapshot history and keyboard shortcuts is implemented.
+- Version-1 JSON import is validated and limited to 1 MiB; imports become a new unsaved copy so they cannot silently overwrite an existing saved project.
+- Layers, templates, measurement calibration, print layouts, and collaborative editing are not implemented.
 
-The feature branch adds six Design Studio regression tests and Android CI syntax/asset checks. On December 29, 2026, GitHub Actions passed all 11 Node tests and completed the Android debug APK build for the pull-request merge commit. This confirms automated tests and build packaging, but not on-device interaction, touch behavior, or export handling. Treat the studio as an early design prototype until those device-level checks pass.
+The reliability update adds 20 focused Design Studio tests covering history behavior, pointer-ID filtering and drag rollback, object limits, JSON import, SVG escaping, and local-storage failure handling. It also preserves unreadable saved entries rather than silently dropping them during save. On December 29, 2026, GitHub Actions passed all 11 Node tests and completed the Android debug APK build for the pull-request merge commit. This confirms automated tests and build packaging, but not on-device interaction, touch behavior, or export handling. Treat the studio as an early design prototype until those device-level checks pass.

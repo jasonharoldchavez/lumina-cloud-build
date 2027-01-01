@@ -42,7 +42,7 @@
         <rect id="canvas-grid" x="0" y="0" width="1000" height="700" fill="url(#grid-pattern)"/>
         <g id="drawing-layer"></g>
       </svg>
-      <p class="canvas-help">Choose a tool, then tap the canvas to place an object. Select and drag objects to move them. All work stays in local device storage.</p>
+      <p class="canvas-help">Choose a tool, then tap the canvas to place an object. Select and drag objects to move them. Undo and redo are available with the buttons or Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z. Save or export work to keep a copy.</p>
     </div>
 
     <aside class="inspector card">
@@ -50,8 +50,8 @@
       <p id="empty-selection">Select an object on the canvas to edit its properties.</p>
       <div id="object-editor" hidden>
         <label>Label <input id="object-label" type="text" maxlength="100"></label>
-        <label>Width <input id="object-width" type="number" min="10" max="1000" step="1"></label>
-        <label>Height <input id="object-height" type="number" min="10" max="700" step="1"></label>
+        <label>Width <input id="object-width" type="number" min="0" max="1000" step="1"></label>
+        <label>Height <input id="object-height" type="number" min="0" max="700" step="1"></label>
         <label>Fill color <input id="object-fill" type="color"></label>
         <label>Stroke color <input id="object-stroke" type="color"></label>
         <button type="button" id="apply-object" class="primary">Apply changes</button>
@@ -60,7 +60,13 @@
       <hr>
       <p class="eyebrow">PROJECT ACTIONS</p>
       <div class="action-stack">
+        <div class="history-controls" aria-label="Undo and redo controls">
+          <button type="button" id="undo-project" class="secondary" disabled title="Ctrl+Z or Cmd+Z">Undo</button>
+          <button type="button" id="redo-project" class="secondary" disabled title="Ctrl+Shift+Z or Cmd+Shift+Z">Redo</button>
+        </div>
         <button type="button" id="save-project" class="primary">Save project</button>
+        <button type="button" id="import-project" class="secondary">Import project JSON</button>
+        <input id="import-file" type="file" accept=".json,application/json" hidden>
         <label class="load-label">Open saved project <select id="saved-projects"><option value="">Choose a saved project</option></select></label>
         <button type="button" id="export-svg" class="secondary">Export SVG drawing</button>
         <button type="button" id="export-json" class="secondary">Export project JSON</button>
